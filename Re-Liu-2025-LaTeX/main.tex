@@ -1,0 +1,288 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{caption}
+\usepackage{microtype}
+\usepackage{xcolor}
+\usepackage{xurl}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue!50!black]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{0.4em}
+
+\newcommand{\pmsd}{\ensuremath{\pm}}
+
+\title{\textbf{[Re] Sex Difference in the Associations of Socioeconomic Status, Cognitive Function, and Brain Volume with Dementia in Old Adults}}
+\author{Jaydy Kim\\[2pt]
+\small Anglican Church Grammar School, Brisbane, Australia}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+Using the OASIS-2 longitudinal MRI dataset and SAS software, Liu et al.\ (2025) conducted a study on how socioeconomic status (SES), education, cognitive function and brain volume differ between men and women with dementia. This report attempted an independent replication of the study's three tables and two figures using open-source Python. The entirety of Table 1 and 16 estimates in Table 2 were reproduced, the latter to two decimal places. Two of seven odds ratios in the pooled model shown in Figure 2 were only partly reproduced. The differences existed mainly because the results were tied to the significance threshold. In order to reproduce the results, analysis choices that were not stated in the original article were required, including an exchangeable working correlation and testing each sex interaction in a separate model. Nevertheless, these findings support the main conclusion of the original study, while also highlighting the importance of reporting complete analysis in detail.
+\end{abstract}
+
+% =====================================================================
+\section{Introduction}
+
+Dementia is a prevalent disease among older adults, with 42\% of Americans over the age of 55 predicted to develop it at some stage (National Institutes of Health, 2025). However, it is also a fact that 60\% of people with dementia live in low- and middle-income countries (Alzheimer's Disease International, n.d.). This suggests that certain factors contribute to the risk of developing dementia. As the interest in the risk factors for dementia grew, MRI scans of older people that tested different factors became accessible to the public. Liu et al.\ (2025) investigated this question using the Open Access Series of Imaging Studies (OASIS-2), a public longitudinal dataset of older adults with and without dementia. Through this, they reported that lower SES was associated with smaller intracranial volume in men but not in women. They also stated that education was associated with dementia only in women and that lower cognitive scores and lower brain volume were associated with dementia in both sexes.
+
+Independent replication is an important aspect of science, testing whether published results can be obtained again from the same data and methods to ensure that the study was done correctly. This paper was well suited to replication as its data was free and accessible under the ethical and security guidelines. Although this was the case, the original analysis was performed in commercial software (SAS 9.4), and the analysis code was not published. Furthermore, several modelling details were not reported.
+
+In this report, the reproduction of all three tables and both figures of Liu et al.\ (2025) was attempted using open-source Python. The goal was to test whether the published results can be reproduced from the public data, and to identify any analysis choices needed to do so that were not reported in the original article.
+
+% =====================================================================
+\section{Methods}
+
+Liu et al.\ (2025) examined whether there were sex differences in the associations of socioeconomic status, cognitive function, and brain volume with dementia in older adults. Their analysis used data from the Open Access Series of Imaging Studies (OASIS-2), which encompasses repeated MRI scans and clinical assessments of older adults with and without dementia. The original analyses were performed in SAS 9.4, but the analysis code was not published. This replication aimed to reproduce the original tables and figures from the same data. These tables and figures included the relationships of age with normalised whole-brain volume (nWBV), the estimated total intracranial volume (eTIV), and the odds ratios for dementia.
+
+The data used were obtained from the Open Access Series of Imaging Studies (OASIS-2), which included 150 right-handed adults aged 60 to 96 years, each scanned on two or more visits at least one year apart. There were a total of 373 imaging sessions (Marcus et al., 2010). For this paper, the longitudinal demographic and clinical file (\nolinkurl{oasis_longitudinal_demographics-8d83e569fa2e2d30.xlsx}), downloaded on the 20th of November 2026, was used. Imaging files were not needed. The data was under the OASIS Data Use Agreement and used only as permitted by that agreement. This article does not show any piece of this data, though readers can obtain the same file from the OASIS website free of charge after accepting the Data Use Agreement.
+
+In the original article, dementia (Alzheimer's disease, AD) was defined as a Clinical Dementia Rating (CDR) of greater than or equal to 0.5. For the sample characteristics (Table~1), dementia status was taken from each participant's first visit, whereas in the GEE models it was defined at each visit. Two groups classified education: high school or below, and college or above. Because the original article did not report the cut-off in years, testing of several cut-offs and selection of 12 years or fewer as high school or below were necessary. This reproduced the group sizes in the original Table~1 (53 and 97 participants). Socioeconomic status (SES) was also defined and was measured using the Hollingshead Index of Social Position, which rated individuals from 1--5 with 1 being the highest status and 5 the lowest status. Furthermore, normalised whole-brain volume (nWBV) was multiplied by 100 so that it was expressed as a percentage, as in the original article.
+
+Sample characteristics were compared between women and men, and between participants with and without dementia, using t-tests for continuous variables and chi-square tests for categorical variables. A linear generalised estimating equation was used in order to estimate the associations of age, education, SES and MMSE with eTIV and nWBV. Associations of these variables, together with eTIV and nWBV, with dementia were estimated using logistic GEE models, and results are reported as odds ratios (ORs) with 95\% confidence intervals. All models were fitted separately for women and men, with participant as the grouping variable so that repeated visits from the same person were accounted for. Visits with missing SES, MMSE or education were excluded, leaving two to five visits (94 had two visits, 43 had three, 9 had four, and 4 had five) from 150 participants, giving 373 imaging sessions in total. This number, though, differs slightly from the original paper which reported 379 sessions rather than 373.
+
+Sex interactions (sex against SES and sex against education) were tested by adding each interaction term, together with a main effect for sex, to a model fitted to both sexes combined. Figure~2, the pooled model, included age, sex, education, MMSE, eTIV and nWBV as predictors of dementia. An exchangeable structure for all main analyses was used, in order to counter the original article not reporting the working correlation structure. As a sensitivity analysis, Tables 2 and 3 were reproduced using an independence structure. All analyses were performed in Python 3.13.18 using pandas 2.2.3, SciPy 1.16.3 and statsmodels 0.15.0 (Seabold and Perktold, 2010). The code is available at \url{https://github.com/JaydyK/re-liu-2025-oasis}.
+
+However, several analysis details needed for replication were not included in the original article. Firstly, the GEE working correlation structure was not reported; we tested exchangeable and independence structures and used exchangeable. This is because it replicated the original article's tables (Table~1 and Table~2) exactly. Another unclear area that was not reported was whether the two sex interaction terms were tested together or in separate models. This article reports both, and only the separate models reproduced the original results. The number of years of schooling used to define ``college or above'' was not stated. In order to counteract this, we selected the cut-off that reproduced the original group sizes. Furthermore, missing data was not discussed; thus we excluded visits with missing values. Lastly, the visit used to define dementia status in the models was not stated; we used dementia status at each visit.
+
+% =====================================================================
+\section{Results}
+
+\subsection{Samples and Table A}
+
+The sample matched the original study, with 150 participants, 373 imaging sessions, 88 women and 62 men, and a mean age at first visit of 75.4 years. All means, counts and percentages in Table~1 were reproduced to within rounding (Table~A). Although there was one exception (standard deviation of eTIV for the whole sample being 174.7 compared to 143.8 in the original), standard deviations differed by at most 0.2. Through the analysis, it could be identified that there were 65 participants (43.3\%) with dementia at the first visit, matching the original Table~1. However, the Results text reports 42.7\%, which corresponds to 64 of 150 participants. This suggests that there was a typographical error within the original study.
+
+\renewcommand{\thetable}{\Alph{table}}
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Replication of Table 1: sample characteristics at first visit ($n = 150$). Values are mean \pmsd{} SD or \% ($n$).}
+\setlength{\tabcolsep}{4pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{>{\raggedright\arraybackslash}p{2.6cm} l l l l l l}
+\toprule
+\textbf{Characteristic} & \textbf{Source} & \textbf{All} & \textbf{Women} & \textbf{Men} & \textbf{Dementia: yes} & \textbf{Dementia: no} \\
+\midrule
+Age, years & Original & 75.4 \pmsd{} 7.6 & 75.8 \pmsd{} 7.9 & 74.9 \pmsd{} 7.0 & 75.0 \pmsd{} 6.8 & 75.8 \pmsd{} 8.1 \\
+ & \textit{Replication} & 75.4 \pmsd{} 7.5 & 75.8 \pmsd{} 7.9 & 74.9 \pmsd{} 7.0 & 75.0 \pmsd{} 6.8 & 75.8 \pmsd{} 8.1 \\
+\addlinespace
+Men, \% ($n$) & Original & 41.3\% (62) & -- & -- & 55.4\% (36) & 30.6\% (26)* \\
+ & \textit{Replication} & 41.3\% (62) & -- & -- & 55.4\% (36) & 30.6\% (26) \\
+\addlinespace
+Women, \% ($n$) & Original & 58.7\% (88) & -- & -- & 44.6\% (29) & 69.4\% (59)* \\
+ & \textit{Replication} & 58.7\% (88) & -- & -- & 44.6\% (29) & 69.4\% (59) \\
+\addlinespace
+High school or below, \% ($n$) & Original & 35.3\% (53) & 35.2\% (31) & 35.5\% (22) & 50.8\% (33) & 23.5\% (20)* \\
+ & \textit{Replication} & 35.3\% (53) & 35.2\% (31) & 35.5\% (22) & 50.8\% (33) & 23.5\% (20) \\
+\addlinespace
+College or above, \% ($n$) & Original & 64.7\% (97) & 64.8\% (57) & 64.5\% (40) & 49.2\% (32) & 76.5\% (65)* \\
+ & \textit{Replication} & 64.7\% (97) & 64.8\% (57) & 64.5\% (40) & 49.2\% (32) & 76.5\% (65) \\
+\addlinespace
+SES & Original & 2.5 \pmsd{} 1.1 & 2.5 \pmsd{} 1.1 & 2.4 \pmsd{} 1.2 & 2.7 \pmsd{} 1.2 & 2.3 \pmsd{} 1.1* \\
+ & \textit{Replication} & 2.5 \pmsd{} 1.1 & 2.5 \pmsd{} 1.1 & 2.4 \pmsd{} 1.2 & 2.7 \pmsd{} 1.2 & 2.3 \pmsd{} 1.1 \\
+\addlinespace
+MMSE & Original & 27.6 \pmsd{} 2.9 & 28.1 \pmsd{} 2.6 & 26.8 \pmsd{} 3.3* & 25.4 \pmsd{} 3.3 & 29.2 \pmsd{} 0.9* \\
+ & \textit{Replication} & 27.6 \pmsd{} 3.0 & 28.1 \pmsd{} 2.6 & 26.8 \pmsd{} 3.3 & 25.4 \pmsd{} 3.3 & 29.2 \pmsd{} 0.9 \\
+\addlinespace
+eTIV, cm$^3$ & Original & 1474.4 \pmsd{} 143.8 & 1390.9 \pmsd{} 121.8 & 1593.0 \pmsd{} 170.3* & 1473.8 \pmsd{} 173.1 & 1474.9 \pmsd{} 176.9 \\
+ & \textit{Replication} & 1474.4 \pmsd{} 174.7 & 1390.8 \pmsd{} 121.8 & 1593.1 \pmsd{} 170.3 & 1473.8 \pmsd{} 173.0 & 1474.9 \pmsd{} 177.0 \\
+\addlinespace
+nWBV, \% & Original & 73.6 \pmsd{} 3.5 & 74.3 \pmsd{} 3.5 & 72.6 \pmsd{} 3.6* & 72.5 \pmsd{} 3.1 & 74.5 \pmsd{} 3.8* \\
+ & \textit{Replication} & 73.6 \pmsd{} 3.7 & 74.3 \pmsd{} 3.5 & 72.6 \pmsd{} 3.6 & 72.5 \pmsd{} 3.1 & 74.5 \pmsd{} 3.8 \\
+\addlinespace
+Dementia: yes, \% ($n$) & Original & 43.3\% (65) & 32.9\% (29) & 58.1\% (36)* & -- & -- \\
+ & \textit{Replication} & 43.3\% (65) & 33.0\% (29) & 58.1\% (36) & -- & -- \\
+\addlinespace
+Dementia: no, \% ($n$) & Original & 56.7\% (85) & 67.1\% (59) & 41.9\% (26)* & -- & -- \\
+ & \textit{Replication} & 56.7\% (85) & 67.0\% (59) & 41.9\% (26) & -- & -- \\
+\bottomrule
+\end{tabular}}
+
+\vspace{4pt}
+\begin{minipage}{\linewidth}\footnotesize
+* $p < 0.05$ in the original (women vs men, or dementia yes vs no). Differences: eTIV SD for all participants (174.7 vs 143.8); other SDs within 0.2; percentages within rounding.
+\end{minipage}
+\end{table}
+
+\subsection{Tables 2 and 3}
+
+All 16 estimates in Table~2 were reproduced to two decimal places, together with their standard errors, including the association between lower SES and smaller eTIV in men ($-59.24$, SE 25.17, $p = 0.019$; original $-59.24$, SE 25.17, $p = 0.02$) (Table~B). In Table~3, all six odds ratios for women were reproduced exactly, including the association of lower education with dementia (OR 7.06, 95\% CI 1.36--36.56). For men, three of the six odds ratios were reproduced, while three differed. The odds ratio for education in men was 1.06 (95\% CI 0.22--5.15) compared with 0.81 (0.15--4.23), although neither was statistically significant. The odds ratio for MMSE was 0.67 (0.58--0.77) compared with 0.74 (0.65--0.83). The association between eTIV and dementia in men was not statistically significant ($p = 0.094$; original $p = 0.034$).
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Replication of Tables 2 and 3 and the sex interaction tests (exchangeable working correlation).}
+\setlength{\tabcolsep}{5pt}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{l l l l l}
+\toprule
+\textbf{Model} & \textbf{Predictor} & \textbf{Original} & \textbf{Replication} & \textbf{Reproduced?} \\
+\midrule
+\multicolumn{5}{l}{\textit{Table 2: linear GEE, estimate (SE), p}} \\
+Women, eTIV & Age & 0.90 (0.90), 0.32 & 0.90 (0.90), 0.318 & Yes \\
+ & Education* & 7.94 (31.81), 0.80 & 7.94 (31.81), 0.803 & Yes \\
+ & SES & $-$15.60 (13.62), 0.25 & $-$15.60 (13.62), 0.252 & Yes \\
+ & MMSE & $-$2.32 (1.17), 0.05 & $-$2.32 (1.17), 0.047 & Yes \\
+Women, nWBV & Age & $-$0.33 (0.02), $<$0.0001 & $-$0.33 (0.02), $<$0.0001 & Yes \\
+ & Education* & $-$1.61 (0.85), 0.06 & $-$1.61 (0.85), 0.059 & Yes \\
+ & SES & 0.46 (0.38), 0.22 & 0.46 (0.38), 0.219 & Yes \\
+ & MMSE & 0.16 (0.06), 0.006 & 0.16 (0.06), 0.006 & Yes \\
+Men, eTIV & Age & 2.93 (1.67), 0.08 & 2.93 (1.67), 0.079 & Yes \\
+ & Education* & $-$18.38 (65.54), 0.78 & $-$18.38 (65.54), 0.779 & Yes \\
+ & SES & $-$59.24 (25.17), 0.02 & $-$59.24 (25.17), 0.019 & Yes \\
+ & MMSE & 0.29 (1.65), 0.86 & 0.29 (1.65), 0.863 & Yes \\
+Men, nWBV & Age & $-$0.33 (0.04), $<$0.0001 & $-$0.33 (0.04), $<$0.0001 & Yes \\
+ & Education* & 0.07 (1.38), 0.96 & 0.07 (1.38), 0.961 & Yes \\
+ & SES & 0.28 (0.54), 0.61 & 0.28 (0.54), 0.608 & Yes \\
+ & MMSE & 0.15 (0.02), $<$0.0001 & 0.15 (0.02), $<$0.0001 & Yes \\
+\addlinespace
+\multicolumn{5}{l}{\textit{Table 3: logistic GEE, odds ratio (95\% CI), p}} \\
+Women, dementia & Age & 0.84 (0.75--0.93), 0.0008 & 0.84 (0.75--0.93), 0.0008 & Yes \\
+ & Education* & 7.06 (1.36--36.56), 0.02 & 7.06 (1.36--36.56), 0.020 & Yes \\
+ & SES & 0.66 (0.33--1.33), 0.25 & 0.66 (0.33--1.33), 0.246 & Yes \\
+ & MMSE & 0.26 (0.13--0.52), 0.0002 & 0.26 (0.13--0.52), 0.0002 & Yes \\
+ & eTIV & 1.00 (0.99--1.01), 0.13 & 1.00 (0.99--1.00), 0.135 & Yes \\
+ & nWBV & 0.71 (0.59--0.86), 0.0004 & 0.71 (0.59--0.86), 0.0004 & Yes \\
+Men, dementia & Age & 0.96 (0.89--1.03), 0.25 & 0.96 (0.89--1.04), 0.366 & Yes \\
+ & Education* & 0.81 (0.15--4.23), 0.80 & 1.06 (0.22--5.15), 0.939 & Partly \\
+ & SES & 0.86 (0.43--1.73), 0.68 & 0.89 (0.46--1.71), 0.720 & Yes \\
+ & MMSE & 0.74 (0.65--0.83), $<$0.0001 & 0.67 (0.58--0.77), $<$0.0001 & Partly \\
+ & eTIV & 1.00 (0.99--1.00), 0.034 & 1.00 (0.99--1.00), 0.094 & Partly \\
+ & nWBV & 0.81 (0.69--0.95), 0.010 & 0.84 (0.71--0.99), 0.036 & Yes \\
+\addlinespace
+\multicolumn{5}{l}{\textit{Sex interactions (both sexes combined)}} \\
+Separate models & Sex $\times$ SES (eTIV) & $p = 0.0064$ & $p = 0.0034$ & Yes \\
+ & Sex $\times$ education (dementia) & significant & $p = 0.052$ & Partly \\
+ & Sex $\times$ SES (nWBV) & not significant & $p = 0.73$ & Yes \\
+ & Sex $\times$ education (nWBV) & not significant & $p = 0.18$ & Yes \\
+Both in one model & Sex $\times$ SES (eTIV) & -- & $p = 0.106$ & -- \\
+ & Sex $\times$ education (dementia) & -- & $p = 0.078$ & -- \\
+\bottomrule
+\end{tabular}}
+
+\vspace{4pt}
+\begin{minipage}{\linewidth}\footnotesize
+* Education: high school or below vs college or above. ``Yes'' = same direction and significance, estimate within rounding or about 10\%. ``Partly'' = same significance conclusion but a different estimate, or a different significance conclusion.
+\end{minipage}
+\end{table}
+
+\subsection{Sex interactions}
+
+Although most of the previous data were reproduced directly, sex interactions differed from the original paper. Each interaction was tested in a separate model. The sex $\times$ SES interaction for eTIV was statistically significant ($p = 0.0034$; original $p = 0.0064$). The sex $\times$ education interaction for dementia was borderline with $p = 0.052$, whereas the original reported it as significant. Consistent with the original, neither interaction was significant for nWBV (sex $\times$ SES $p = 0.73$; sex $\times$ education $p = 0.18$). However, when both interactions were included in the same model, data lined up and was not significant. Neither the sex $\times$ SES interaction for eTIV ($p = 0.106$) nor the sex $\times$ education interaction for dementia ($p = 0.078$) differed greatly from the original paper.
+
+\subsection{Figures}
+
+Both figures were either exactly reproduced or were extremely similar. Figure~1 was reproduced, with both the eTIV and nWBV trend lines matching the original. eTIV was higher in men than in women and changed little with age, while nWBV declined with age in both sexes and was higher in women than men. However, Figure~2 differed slightly, showing a pooled model including sex as a covariate -- a model not reported in the original tables. Five of seven odds ratios were reproduced (Table~C). The two exceptions were education (OR 2.30, 95\% CI 0.78--6.74, compared with 1.93, 0.64--5.86; not significant in either) and eTIV (OR 0.998, $p = 0.068$, compared with 0.997, $p = 0.037$). Sex-specific ratios are shown in Supplementary Figure~3.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.62\linewidth]{fig1.png}
+\caption{Replication of the original Figure 1: eTIV (top) and nWBV (bottom) by age and sex, first visit.}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\footnotesize
+\caption{Replication of Figure 2: pooled logistic GEE model for dementia, both sexes combined.}
+\begin{tabular}{l l l l}
+\toprule
+\textbf{Predictor} & \textbf{Original OR (95\% CI), p} & \textbf{Replication OR (95\% CI), p} & \textbf{Reproduced?} \\
+\midrule
+Age & 0.916 (0.869--0.966), 0.0012 & 0.917 (0.869--0.968), 0.002 & Yes \\
+Sex, women vs men & 0.305 (0.121--0.769), 0.012 & 0.286 (0.112--0.728), 0.009 & Yes \\
+Education* & 1.933 (0.638--5.857), 0.24 & 2.295 (0.782--6.737), 0.131 & Partly \\
+SES & 0.914 (0.576--1.452), 0.70 & 0.901 (0.575--1.412), 0.650 & Yes \\
+MMSE & 0.552 (0.449--0.677), 0.0001 & 0.521 (0.418--0.649), $<$0.001 & Yes \\
+eTIV & 0.997 (0.995--0.999), 0.037 & 0.998 (0.995--1.000), 0.068 & Partly \\
+nWBV & 0.758 (0.667--0.861), 0.0001 & 0.771 (0.680--0.874), $<$0.001 & Yes \\
+\bottomrule
+\end{tabular}
+
+\vspace{4pt}
+\begin{minipage}{0.85\linewidth}\footnotesize
+* Education: high school or below vs college or above.
+\end{minipage}
+\end{table}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.75\linewidth]{fig2.png}
+\caption{Odds ratios for dementia from the pooled model (replication of the original Figure 2).}
+\end{figure}
+
+\setcounter{figure}{2}
+\begin{figure}[htbp]
+\centering
+\IfFileExists{fig3_by_sex.png}{%
+\includegraphics[width=0.75\linewidth]{fig3_by_sex.png}%
+}{%
+\fbox{\parbox{0.7\linewidth}{\centering\vspace{2em}\textcolor{red}{Add fig3\_by\_sex.png to this folder}\vspace{2em}}}%
+}
+\renewcommand{\figurename}{Supplementary Figure}
+\caption{Odds ratios for dementia by sex (Table 3).}
+\end{figure}
+
+\subsection{Sensitivity analysis}
+
+With an exchangeable working correlation, all Table~2 estimates matched the original exactly, whereas with an independence structure they did not (for example, the MMSE coefficient for eTIV in women was $-1.40$ rather than $-2.32$). Though, the main associations were unchanged in direction and statistical significance under the independence structure, including lower SES with smaller eTIV in men ($-62.32$, $p = 0.018$) and education with dementia in women (OR 6.55, $p = 0.030$). However, three borderline results changed: the association of MMSE with eTIV in women ($p = 0.047$ to $0.746$), the association of nWBV with dementia in men ($p = 0.036$ to $0.093$), and the association of SES with nWBV in women ($p = 0.219$ to $0.054$).
+
+% =====================================================================
+\section{Discussion}
+
+Overall, most of the results of Liu et al.\ (2025) from the public OASIS-2 data were able to be reproduced using open-source software. The main conclusions of the original study were reproduced, namely that lower SES was associated with smaller eTIV in men, education was associated with dementia in women but not in men, and lower MMSE scores and lower nWBV were associated with dementia in both sexes.
+
+Although it was not reported in the original analysis, the exact agreement of Table~2 under an exchangeable working correlation, and the poorer agreement under an independence structure, it can be seen that the original study used an exchangeable structure. From this, it should be acknowledged that a single unreported modelling choice can determine whether published results can be reproduced, and in some cases whether borderline results reach statistical significance.
+
+Discrepancies were limited to models that included men: the dementia model for men and the pooled model shown in Figure~2. Most of these involved results close to the significance threshold, such as the association between eTIV and dementia ($p = 0.094$ and $0.068$ in our analysis, compared with $0.034$ and $0.037$). Possible explanations include differences in how missing data were handled, differences between the default settings of SAS and Python for logistic GEE models, or differences in model convergence. Because the original code is not available, it couldn't be determined which of these explains the differences.
+
+It is to be noted that the sex $\times$ SES interaction for eTIV was significant only when it was tested in a different model. However, when both interactions were included together, the $p$ value was 0.106, which was not significant. It can be seen through this that the original interaction findings depend on how the model was specified. Therefore, it should be taken into account that the results are to be interpreted with some caution.
+
+Some inconsistencies were found while reviewing the original article. First, the proportion of participants with dementia was different between the text and the tables, with the text reporting it as 42.7\% and Table~1 reporting it as 43.3\%. This analysis matched Table~1. The standard deviation of eTIV for the whole sample (143.8) was also smaller than the standard deviation for both the dementia (173.1) and non-dementia (176.9) groups, even though the two groups have almost identical means. An overall standard deviation cannot be smaller than both group standard deviations in this situation. Our analysis gave 174.7, which suggests a typographical error within the original article.
+
+In order to make similar studies easier to reproduce and check, it is recommended that the authors report the GEE working correlation structure. Our analysis tested both independence and exchangeable structures to determine which reproduced the original study's data. Moreover, authors should document how interaction terms were specified, how missing data were handled, and the exact cut-offs used to define categorical variables. Sharing analysis code would also allow others to check and build on the results directly.
+
+However, it is to be acknowledged that this replication has several limitations. Firstly, different software was used to reproduce data. This analysis used Python rather than SAS (which was used in the original study). The different software could have different default settings which may have affected the data. Secondly, the data were downloaded in 2026, and is unable to be confirmed if the file is identical to the version used by the original authors. Nonetheless, exact agreement of Tables 1 and 2 suggests that it is. Lastly, as there wasn't access to the original code, some analysis choices had to be inferred by testing alternatives against the published results.
+
+In conclusion, the main findings of Liu et al.\ (2025) can be reproduced from public data to a fair extent. However, in order to do so, unreported analysis details were required, which highlights the value of complete methods, reporting and shared code.
+
+% =====================================================================
+\section*{Acknowledgements}
+
+Data were provided by OASIS. OASIS-2: Longitudinal: Principal Investigators: D.~Marcus, R.~Buckner, J.~Csernansky, J.~Morris; P50 AG05681, P01 AG03991, P01 AG026276, R01 AG021910, P20 MH071616, U24 RR021382.
+
+Code was developed with the assistance of an AI tool (Claude, Anthropic) and verified/modified by the author.
+
+% =====================================================================
+\section*{References}
+
+\begingroup
+\small
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.5em}
+\everypar{\hangindent=1.5em \hangafter=1}
+
+Alzheimer's Disease International. (n.d.). \textit{Dementia statistics}. \url{https://www.alzint.org/about/dementia-facts-figures/dementia-statistics}
+
+Liang, K. Y., \& Zeger, S. L. (1986). Longitudinal data analysis using generalized linear models. \textit{Biometrika}, 73(1), 13--22.
+
+Liu, S. Z., Tahmasebi, G., Sheng, Y., Dinov, I. D., Tsilimingras, D., \& Liu, X. (2025). Sex difference in the associations of socioeconomic status, cognitive function, and brain volume with dementia in old adults: Findings from the OASIS study. \textit{Journal of Dementia and Alzheimer's Disease}, 2(2), 9. \url{https://doi.org/10.3390/jdad2020009}
+
+Marcus, D. S., Fotenos, A. F., Csernansky, J. G., Morris, J. C., \& Buckner, R. L. (2010). Open Access Series of Imaging Studies: Longitudinal MRI data in nondemented and demented older adults. \textit{Journal of Cognitive Neuroscience}, 22(12), 2677--2684. \url{https://doi.org/10.1162/jocn.2009.21407}
+
+National Institutes of Health. (2025). \textit{Risk and future burden of dementia in the United States}. NIH Research Matters. \url{https://www.nih.gov/news-events/nih-research-matters/risk-future-burden-dementia-united-states}
+
+Seabold, S., \& Perktold, J. (2010). statsmodels: Econometric and statistical modeling with Python. \textit{Proceedings of the 9th Python in Science Conference}.
+
+\endgroup
+
+\end{document}
