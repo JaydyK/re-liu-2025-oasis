@@ -1,0 +1,95 @@
+
+# Title of the article:
+#  - For a successful replication, it should be prefixed with "[Re]"
+#  - For a failed replication, it should be prefixed with "[¬Re]"
+title: "[Re] Sex Difference in the Associations of Socioeconomic Status, Cognitive Function, and Brain Volume with Dementia in Old Adults"
+
+# List of authors with name, orcid number, email and affiliation
+# Affiliation "*" means contact author (required even for single-authored papers)
+authors:
+  - name: Jaydy Kim
+    orcid: 0009-0006-9042-4254
+    email: jaydy7kim@gmail.com
+    affiliations: 1,*
+
+# List of affiliations with code (corresponding to author affiliations), name
+# and address.
+affiliations:
+  - code:    1
+    name:    Anglican Church Grammar School
+    address: Brisbane, Australia
+
+# List of keywords (adding the programming language might be a good idea)
+keywords: rescience c, replication, dementia, OASIS, generalized estimating equations, python
+
+# Code URL and DOI/SWH (url is mandatory for replication, doi after acceptance)
+code:
+  - url: https://github.com/JaydyK/re-liu-2025-oasis
+  - doi:
+
+# Data URL and DOI (optional if no data)
+# OASIS-2 data cannot be redistributed under the OASIS Data Use Agreement;
+# it is available free of charge from OASIS after accepting the agreement.
+data:
+  - url: https://sites.wustl.edu/oasisbrains/home/oasis-2
+  - doi:
+
+# Information about the original article that has been replicated
+replication:
+ - cite: "Liu SZ, Tahmasebi G, Sheng Y, Dinov ID, Tsilimingras D, Liu X. Sex Difference in the Associations of Socioeconomic Status, Cognitive Function, and Brain Volume with Dementia in Old Adults: Findings from the OASIS Study. Journal of Dementia and Alzheimer's Disease 2(2), 9 (2025)."
+ - bib:
+ - url: https://www.mdpi.com/3042-4518/2/2/9
+ - doi: 10.3390/jdad2020009
+
+# Abstract is optional
+abstract:
+
+# Bibliography file (yours)
+bibliography:
+
+# Type of the article
+type: Replication
+
+# Scientific domain of the article (one domain only)
+domain: Epidemiology
+
+# Coding language (main one only if several)
+language: Python
+
+
+# To be filled by the author(s) after acceptance
+# -----------------------------------------------------
+
+# For example, the URL of the GitHub issue where review actually occured
+review:
+  - url:
+
+contributors:
+  - name:
+    orcid:
+    role: editor
+  - name:
+    orcid:
+    role: reviewer
+  - name:
+    orcid:
+    role: reviewer
+
+# This information will be provided by the editor
+dates:
+  - received:
+  - accepted:
+  - published:
+
+# This information will be provided by the editor
+article:
+  - number:
+  - doi:
+  - url:
+
+# This information will be provided by the editor
+journal:
+  - name:   "ReScience C"
+  - issn:   2430-3658
+  - volume:
+  - issue:
