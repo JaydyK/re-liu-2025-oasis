@@ -1,6 +1,6 @@
 # [Re] Sex Difference in the Associations of Socioeconomic Status, Cognitive Function, and Brain Volume with Dementia in Old Adults
 
-**Paper:** Re Liu 2025 paper.pdf
+**Paper:** [Re Liu 2025 paper.pdf](Re%20Liu%202025%20paper.pdf)
 
 A computational replication of Liu et al. (2025), *Journal of Dementia and Alzheimer's Disease*, 2(2), 9.
 https://doi.org/10.3390/jdad2020009
